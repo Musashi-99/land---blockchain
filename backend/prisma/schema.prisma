@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CITIZEN
+  OFFICER
+  ADMIN
+  BANK_AGENT
+}
+
+enum TransferStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+  CANCELLED
+}
+
+enum AlertSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model User {
+  id            String   @id @default(uuid())
+  aadhaarHash   String   @unique
+  phoneHash     String   @unique
+  walletAddress String?  @unique
+  role          Role     @default(CITIZEN)
+  district      String?
+  state         String?
+  name          String?
+  email         String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  lands            LandParcel[]        @relation("Owner")
+  transfersFrom    OwnershipTransfer[] @relation("FromUser")
+  transfersTo      OwnershipTransfer[] @relation("ToUser")
+  officerTransfers OwnershipTransfer[] @relation("Officer")
+  fraudAlerts      FraudAlert[]
+  auditLogs        AuditLog[]
+  documents        Document[]
+
+  @@index([aadhaarHash])
+  @@index([walletAddress])
+}
+
+model LandParcel {
+  id               String                   @id @default(uuid())
+  surveyNumber     String                   @unique
+  district         String
+  state            String
+  taluk            String?
+  village          String?
+  areaSqFt         Decimal?                 @db.Decimal(15, 2)
+  landType         String?                  @default("agricultural")
+  currentOwnerId   String?
+  currentOwner     User?                    @relation("Owner", fields: [currentOwnerId], references: [id])
+  ipfsCid          String
+  documentHash     String
+  blockchainTxHash String?
+  blockNumber      BigInt?
+  isActive         Boolean                  @default(true)
+  isFrozen         Boolean                  @default(false)
+  lastTransferAt   DateTime?
+  registeredAt     DateTime                 @default(now())
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+
+  transfers   OwnershipTransfer[] @relation("ParcelTransfer")
+  documents   Document[]          @relation("ParcelDocuments")
+  fraudAlerts FraudAlert[]        @relation("ParcelAlerts")
+
+  @@index([surveyNumber])
+  @@index([district, state])
+  @@index([currentOwnerId])
+}
+
+model OwnershipTransfer {
+  id                String         @id @default(uuid())
+  landParcelId      String
+  fromUserId        String
+  fromUser          User           @relation("FromUser", fields: [fromUserId], references: [id])
+  toUserId          String
+  toUser            User           @relation("ToUser", fields: [toUserId], references: [id])
+  parcel            LandParcel     @relation("ParcelTransfer", fields: [landParcelId], references: [id])
+  salePrice         BigInt?
+  status            TransferStatus @default(PENDING)
+  sellerSignedAt    DateTime?
+  buyerSignedAt     DateTime?
+  officerApprovedAt DateTime?
+  officerId         String?
+  officer           User?          @relation("Officer", fields: [officerId], references: [id])
+  blockchainTxHash  String?
+  expiresAt         DateTime
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@index([landParcelId])
+  @@index([fromUserId])
+  @@index([toUserId])
+}
+
+model FraudAlert {
+  id               String        @id @default(uuid())
+  landParcelId     String?
+  parcel           LandParcel?   @relation("ParcelAlerts", fields: [landParcelId], references: [id])
+  alertType        String
+  severity         AlertSeverity @default(MEDIUM)
+  description      String
+  detectedBy       String        @default("RULE_ENGINE")
+  isResolved       Boolean       @default(false)
+  resolvedById     String?
+  resolvedBy       User?         @relation(fields: [resolvedById], references: [id])
+  resolvedAt       DateTime?
+  blockchainTxHash String?
+  createdAt        DateTime      @default(now())
+
+  @@index([landParcelId])
+  @@index([alertType, severity])
+}
+
+model Document {
+  id           String      @id @default(uuid())
+  landParcelId String?
+  parcel       LandParcel? @relation("ParcelDocuments", fields: [landParcelId], references: [id])
+  docType      String
+  ipfsCid      String
+  sha256Hash   String
+  uploadedById String
+  uploadedBy   User        @relation(fields: [uploadedById], references: [id])
+  ocrData      Json?
+  createdAt    DateTime    @default(now())
+
+  @@index([landParcelId])
+  @@index([sha256Hash])
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id])
+  action       String
+  resourceType String?
+  resourceId   String?
+  ipAddress    String?
+  userAgent    String?
+  metadata     Json?
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+  @@index([action, resourceType])
+}

@@ -1,0 +1,32 @@
+{
+  "name": "land-registry-contracts",
+  "version": "1.0.0",
+  "description": "Polygon PoS Smart Contracts for Digital Land Registry",
+  "main": "index.js",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:local": "hardhat run scripts/deploy.ts --network localhost",
+    "-deploy:mumbai": "hardhat run scripts/deploy.ts --network mumbai",
+    "verify": "hardhat verify",
+    "clean": "hardhat clean",
+    "size": "hardhat size-contracts",
+    "security:slither": "slither . --config-file slither.config.json",
+    "security:mythril": "myth analyze contracts/contracts/*.sol -o json"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "@openzeppelin/contracts": "^5.0.0",
+    "dotenv": "^16.3.1",
+    "hardhat": "^2.19.4",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  },
+  "keywords": [
+    "solidity",
+    "blockchain",
+    "land-registry",
+    "polygon"
+  ],
+  "license": "MIT"
+}

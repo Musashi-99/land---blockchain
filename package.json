@@ -1,0 +1,47 @@
+{
+  "name": "digital-land-registry",
+  "version": "1.0.0",
+  "description": "Blockchain-based Land Registry dApp for India",
+  "private": true,
+  "scripts": {
+    "dev": "docker-compose up",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:contracts": "cd contracts && npm run hardhat node",
+    "test": "npm run test:e2e",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:load": "k6 run load-test/verification.js",
+    "test:contracts": "cd contracts && npm run test",
+    "build": "npm run build:contracts && npm run build:backend && npm run build:frontend",
+    "build:contracts": "cd contracts && npm run compile",
+    "build:backend": "cd backend && npm run build",
+    "build:frontend": "cd frontend && npm run build",
+    "deploy:mumbai": "npm run deploy:contracts && npm run deploy:backend",
+    "deploy:contracts": "cd contracts && npm run deploy:mumbai",
+    "deploy:backend": "cd backend && npm run build && docker build -t land-registry-backend:latest .",
+    "deploy:frontend": "cd frontend && npm run build && docker build -t land-registry-frontend:latest .",
+    "lint": "npm run lint:backend && npm run lint:frontend",
+    "lint:backend": "cd backend && npm run lint",
+    "lint:frontend": "cd frontend && npm run lint",
+    "typecheck": "npm run typecheck:backend && npm run typecheck:frontend",
+    "typecheck:backend": "cd backend && npm run typecheck",
+    "typecheck:frontend": "cd frontend && npm run typecheck"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.41.0",
+    "k6": "^0.0.0",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "blockchain",
+    "land-registry",
+    "polygon",
+    "solidity",
+    "nextjs"
+  ],
+  "license": "MIT"
+}
